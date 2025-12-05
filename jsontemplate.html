@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Purple Modern JSON Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+/* ==========================================
+   PURPLE MODERN UI — FULL FIXED VERSION
+   - Left side scroll fixed
+   - Right table scroll fixed
+   - Sticky header stable
+   - No content cutoff
+========================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+:root{
+    --bg1:#270235;
+    --bg2:#8e44ad;
+    --card:#ffffff25;
+    --border:#ffffff40;
+    --accent:#a66cff;
+    --accent-dark:#8a4eff;
+    --danger:#ff3535;
+    --success:#01af1e;
+    --text:#fefaff;
+}
+
+* { 
+    box-sizing:border-box;
+ }
+
+body{
+    margin:0;
+    font-family:'Courier New', Courier, monospace;
+    background:linear-gradient(135deg, var(--bg1), var(--bg2));
+    padding:20px;
+    color:var(--text);
+    overflow:auto; /* allow full page scroll */
+}
+
+/* Heading */
+.header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    text-align:center;
+    margin-bottom:15px;
+    /* background:linear-gradient(135deg, var(--bg1), var(--bg2)); */
+    padding-bottom:10px;
+}
+.header h1{
+    margin:0;
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    color:#e6c9f1;
+}
+
+/* Main Layout */
+.layout{
+    display:grid;
+    grid-template-columns:350px 1fr;
+    gap:20px;
+    height:auto;
+    max-height:none;
+    overflow:visible;
+}
+
+/* LEFT SIDE */
+.left{
+    max-height:calc(100vh - 140px);
+    overflow-y:auto;
+    padding-right:8px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+
+    scrollbar-width:none;
+}
+.left::-webkit-scrollbar{
+    display:none;
+}
+
+/* Card */
+.card{
+    background:var(--card);
+    border-radius:14px;
+    padding:16px 18px;
+    border:1px solid var(--border);
+    backdrop-filter:blur(12px);
+    box-shadow:0 6px 18px rgba(0,0,0,0.18);
+}
+
+.card-title{
+    margin:0;
+    font-size:18px;
+    font-weight:600;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+}
+
+.arrow{
+    font-size:22px;
+    transition:0.25s;
+}
+
+/* Card Content – scrollable long content */
+.card-content{
+    display:none;
+    margin-top:12px;
+
+    max-height:450px;
+    overflow-y:auto;
+
+    scrollbar-width:none;
+}
+.card-content::-webkit-scrollbar{
+    display:none;
+}
+
+.card.open .card-content{
+    display:block;
+}
+.card.open .arrow{
+    transform:rotate(180deg);
+}
+
+/* Inputs */
+.form-group{ margin-bottom:10px; }
+label{
+    display:block;
+    font-size:13px;
+    margin-bottom:5px;
+    font-weight:500;
+}
+input{
+    width:100%;
+    padding:10px 12px;
+    font-size:14px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.3);
+    background:rgba(255,255,255,0.18);
+    color:white;
+    outline:none;
+    transition:0.25s;
+}
+input::placeholder{ 
+    color:#eee; 
+}
+input:focus{
+    background:rgba(255,255,255,0.28);
+    border-color:#e8d6ff;
+}
+input.error{
+    border-color:var(--danger);
+    background:#ffcccc40;
+}
+
+.error-text{
+    color:var(--danger);
+    font-size:13px;
+    min-height:18px;
+}
+
+/* Buttons */
+button{
+    padding:10px 14px;
+    border-radius:10px;
+    background:var(--accent);
+    border:none;
+    cursor:pointer;
+    color:white;
+    font-weight:600;
+    box-shadow:0 6px 18px rgba(0,0,0,0.18);
+    transition:0.25s;
+}
+button:hover{
+    background:var(--accent-dark);
+    transform:translateY(-2px);
+}
+button.reset-btn{
+    background:#ffffff40;
+    color:#222;
+}
+button.reset-btn:hover{
+    background:#ffffff70;
+}
+
+/* RIGHT SIDE PANEL */
+.right{
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    overflow:hidden; /* required for sticky table header */
+}
+
+.table-box{
+    flex:1;
+    background:var(--card);
+    border-radius:14px;
+    padding:16px;
+    border:1px solid var(--border);
+    backdrop-filter:blur(12px);
+    box-shadow:0 6px 18px rgba(0,0,0,0.18);
+}
+
+.table-header{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+    font-weight:600;
+}
+
+/* TABLE SCROLL FIX */
+.table-container{
+    max-height:calc(100vh - 180px);
+    overflow-y:auto;
+    border-radius:10px;
+
+    scrollbar-width:none;
+}
+.table-container::-webkit-scrollbar{
+    display:none;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    color:white;
+}
+
+/* FIXED STICKY HEADER */
+th{
+    padding:10px;
+    background-color:#e6c9f1; 
+    color: black;
+    backdrop-filter:blur(5px);
+    position:sticky;
+    top:0;
+    z-index:10;
+    font-weight:600;
+    border-bottom:1px solid rgba(255,255,255,0.25);
+
+    
+}
+
+td{
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid rgba(255,255,255,0.25);
+}
+
+tbody tr:hover td{
+    background:#ffffff15;
+}
+
+/* Delete Button */
+table button{
+    padding:6px 10px;
+    border-radius:8px;
+    background:#ffcccc90;
+    color:#a00000;
+}
+table button:hover{
+    background:#ff6b6b;
+    color:white;
+}
+
+/* Toast */
+.toast{
+    position:fixed;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%);
+    padding:12px 20px;
+    background:var(--success);
+    color:white;
+    font-weight:600;
+    border-radius:12px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.4);
+    display:none;
+}
+
+/* Responsive */
+@media(max-width:900px){
+    .layout{
+        grid-template-columns:1fr;
+        height:auto;
+    }
+    body{
+        overflow:auto;
+    }
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1> JSON Management</h1>
+</div>
+
+<div class="layout">
+
+<!-- LEFT SIDE -->
+<div class="left">
+
+    <!-- ADD PERSON -->
+    <div class="card" id="addCard">
+        <h3 class="card-title" onclick="toggleCard('addCard')">
+            Add Person <span class="arrow">⌄</span>
+        </h3>
+        <div class="card-content">
+
+            <div class="form-group">
+                <label>ID</label>
+                <input id="newId" placeholder="1, 2, 3..." />
+            </div>
+            <div class="form-group">
+                <label>Name</label>
+                <input id="newName" placeholder="Full name" />
+            </div>
+            <div class="form-group">
+                <label>Age</label>
+                <input id="newAge" type="number" placeholder="Age" />
+            </div>
+            <div class="form-group">
+                <label>City</label>
+                <input id="newCity" placeholder="City name" />
+            </div>
+            <div class="form-group">
+                <label>Gender</label>
+                <input id="newGender" placeholder="male / female" />
+            </div>
+
+            <div class="error-text" id="addError"></div>
+
+            <button onclick="addPerson()">Submit</button>
+            <button class="reset-btn" onclick="clearAdd()">Clear</button>
+
+        </div>
+    </div>
+
+    <!-- UPDATE Person -->
+    <div class="card" id="updateCard">
+        <h3 class="card-title" onclick="toggleCard('updateCard')">
+            Update Age <span class="arrow">⌄</span>
+        </h3>
+
+        <div class="card-content">
+            <div class="form-group">
+                <label>ID</label>
+                <input id="updId" placeholder="Existing ID">
+            </div>
+            <div class="form-group">
+                <label>New Age</label>
+                <input id="updAge" placeholder="New age">
+            </div>
+
+            <div class="error-text" id="updateError"></div>
+
+            <button onclick="updatePerson()">Update</button>
+            <button class="reset-btn" onclick="clearUpdate()">Clear</button>
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="card" id="filterCard">
+        <h3 class="card-title" onclick="toggleCard('filterCard')">
+            Filter by City <span class="arrow">⌄</span>
+        </h3>
+        <div class="card-content">
+            <div class="form-group">
+                <label>City</label>
+                <input id="citySearch" placeholder="City to search">
+            </div>
+
+            <div class="error-text" id="filterError"></div>
+
+            <button onclick="filterCity()">Search</button>
+            <button class="reset-btn" onclick="resetFilter()">Show All</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- RIGHT SIDE TABLE -->
+<div class="right">
+    <div class="table-box">
+        <div class="table-header">
+            <span>Records Table</span>
+            <button onclick="sortByAge()">Sort by Age</button>
+        </div>
+
+        <div class="table-container">
+            <table id="myTable"></table>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+let data = [
+    {id:1, name:"Jeevan", age:21, city:"Ramanathapuram", gender:"Male"},
+    {id:2, name:"Naveen", age:20, city:"Madurai", gender:"Male"},
+    {id:3, name:"Priya", age:23, city:"Chennai", gender:"Female"},
+    {id:4, name:"Kavya", age:19, city:"Salem", gender:"Female"}
+];
+
+/* ---------- COLLAPSE FUNCTION ---------- */
+function toggleCard(id){
+    document.getElementById(id).classList.toggle("open");
+}
+
+/* ---------- TOAST MESSAGE ---------- */
+function showToast(msg){
+    const t=document.getElementById("toast");
+    t.innerText=msg;
+    t.style.display="block";
+    setTimeout(()=>t.style.display="none",1800);
+}
+
+/* ---------- RENDER TABLE ---------- */
+function showTable(list=data){
+    let header=`
+    <thead>
+        <tr>
+            <th>ID</th><th>Name</th><th>Age</th>
+            <th>City</th><th>Gender</th><th>Action</th>
+        </tr>
+    </thead>`;
+
+    let rows=list.map(x=>`
+        <tr>
+            <td>${x.id}</td>
+            <td>${x.name}</td>
+            <td>${x.age}</td>
+            <td>${x.city}</td>
+            <td>${x.gender}</td>
+            <td><button onclick="deletePerson(${x.id})">Delete</button></td>
+        </tr>
+    `).join("");
+
+    document.getElementById("myTable").innerHTML=header + "<tbody>"+rows+"</tbody>";
+}
+showTable();
+
+/* ---------- ADD PERSON ---------- */
+function addPerson(){
+    const id=document.getElementById("newId");
+    const name=document.getElementById("newName");
+    const age=document.getElementById("newAge");
+    const city=document.getElementById("newCity");
+    const gender=document.getElementById("newGender");
+    const err=document.getElementById("addError");
+
+    err.innerText="";
+    [id,name,age,city,gender].forEach(i=>i.classList.remove("error"));
+
+    if(!id.value.trim() || isNaN(id.value)){
+        id.classList.add("error");
+        return err.innerText="Invalid ID";
+    }
+    if(!name.value.trim() || !/^[a-zA-Z ]+$/.test(name.value)){
+        name.classList.add("error");
+        return err.innerText="Invalid Name";
+    }
+    if(!age.value.trim() || isNaN(age.value)){
+        age.classList.add("error");
+        return err.innerText="Invalid Age";
+    }
+    if(!city.value.trim()){
+        city.classList.add("error");
+        return err.innerText="City required";
+    }
+    let g=gender.value.trim().toLowerCase();
+    if(g!=="male" && g!=="female"){
+        gender.classList.add("error");
+        return err.innerText="Gender must be male/female";
+    }
+    if(data.some(x=>x.id==id.value)){
+        id.classList.add("error");
+        return err.innerText="ID already exists";
+    }
+
+    data.push({
+        id:Number(id.value),
+        name:name.value,
+        age:Number(age.value),
+        city:city.value,
+        gender:g.charAt(0).toUpperCase()+g.slice(1)
+    });
+
+    showTable();
+    clearAdd();
+    showToast("Added Successfully!");
+}
+
+/* clear add form */
+function clearAdd(){
+    ["newId","newName","newAge","newCity","newGender"].forEach(id=>{
+        document.getElementById(id).value="";
+        document.getElementById(id).classList.remove("error");
+    });
+    document.getElementById("addError").innerText="";
+}
+
+/* ---------- UPDATE ---------- */
+function updatePerson(){
+    const id=document.getElementById("updId");
+    const age=document.getElementById("updAge");
+    const err=document.getElementById("updateError");
+
+    err.innerText="";
+    id.classList.remove("error");
+    age.classList.remove("error");
+
+    if(!id.value.trim() || isNaN(id.value)){
+        id.classList.add("error");
+        return err.innerText="Invalid ID";
+    }
+    let person=data.find(x=>x.id==id.value);
+    if(!person){
+        id.classList.add("error");
+        return err.innerText="ID not found";
+    }
+    if(!age.value.trim() || isNaN(age.value)){
+        age.classList.add("error");
+        return err.innerText="Invalid Age";
+    }
+
+    person.age=Number(age.value);
+    showTable();
+    clearUpdate();
+    showToast("Updated Successfully!");
+}
+
+function clearUpdate(){
+    updId.value="";
+    updAge.value="";
+    updId.classList.remove("error");
+    updAge.classList.remove("error");
+    updateError.innerText="";
+}
+
+/* ---------- FILTER ---------- */
+function filterCity(){
+    const f=document.getElementById("citySearch");
+    const err=document.getElementById("filterError");
+
+    err.innerText="";
+    f.classList.remove("error");
+
+    if(!f.value.trim()){
+        f.classList.add("error");
+        return err.innerText="Enter city name";
+    }
+
+    let filtered=data.filter(x=>x.city.toLowerCase().includes(f.value.toLowerCase()));
+    if(filtered.length===0) err.innerText="No matching results";
+
+    showTable(filtered);
+}
+function resetFilter(){
+    citySearch.value="";
+    filterError.innerText="";
+    showTable();
+}
+
+/* ---------- SORT ---------- */
+function sortByAge(){
+    data.sort((a,b)=>a.age-b.age);
+    showTable();
+    showToast("Sorted by Age");
+}
+
+/* ---------- DELETE ---------- */
+function deletePerson(id){
+    data=data.filter(x=>x.id!==id);
+    showTable();
+    showToast("Deleted Successfully!");
+}
+
+</script>
+
+</body>
+</html>
